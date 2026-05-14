@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Almeida Climatização</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root { --blue: #0056b3; --green: #25D366; }
+        body { font-family: -apple-system, system-ui, sans-serif; background: #f4f7f6; margin: 0; padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); max-width: 500px; margin: auto; }
+        h2 { color: var(--blue); text-align: center; margin-bottom: 5px; text-transform: uppercase; }
+        .contato { text-align: center; color: #666; font-size: 14px; margin-bottom: 20px; line-height: 1.4; }
+        label { display: block; margin-top: 15px; font-weight: bold; color: #333; font-size: 14px; }
+        input, textarea { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        .btn-group { margin-top: 25px; }
+        button { width: 100%; padding: 15px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-pdf { background: var(--blue); color: white; margin-bottom: 10px; }
+        .btn-wa { background: var(--green); color: white; display: none; text-decoration: none; text-align: center; line-height: 1.5; border-radius: 8px; font-weight: bold; padding: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>ALMEIDA CLIMATIZAÇÃO</h2>
+    <div class="contato">
+        CNPJ: 65.238.681/0001-76<br>
+        91-98022-6256
+    </div>
+
+    <label>Cliente:</label>
+    <input type="text" id="cliente" placeholder="Nome do cliente">
+    
+    <label>WhatsApp do Cliente:</label>
+    <input type="number" id="tel" placeholder="Ex: 91980226256">
+    
+    <label>Responsável Técnico:</label>
+    <input type="text" id="tecnico" placeholder="Nome do técnico">
+    
+    <label>Descrição do Serviço:</label>
+    <textarea id="desc" rows="8"></textarea>
+    
+    <label>Material Necessário:</label>
+    <textarea id="mat" rows="10"></textarea>
+    
+    <label>Valor Total (R$):</label>
+    <input type="text" id="valor" placeholder="0,00">
+
+    <div class="btn-group">
+        <button class="btn-pdf" onclick="gerarOrcamento()">1. Gerar PDF</button>
+        <a id="btnWa" class="btn-wa" target="_blank">2. Enviar via WhatsApp</a>
+    </div>
+</div>
+
+<script>
+    function gerarOrcamento() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+                
+        const data = new Date().toLocaleDateString('pt-BR');
+        const cliente = document.getElementById('cliente').value;
+        const tecnico = document.getElementById('tecnico').value;
+        const desc = document.getElementById('desc').value;
+        const mat = document.getElementById('mat').value;
+        const valor = document.getElementById('valor').value;
+        const tel = document.getElementById('tel').value;
+
+        // Cabeçalho 
+        doc.setFontSize(22);
+        doc.setTextColor(0, 86, 179);
+        doc.text("ALMEIDA CLIMATIZAÇÃO", 105, 20, { align: "center" });
+        
+        doc.setFontSize(10);
+        doc.setTextColor(100);
+        doc.text("CNPJ: 65.238.681/0001-76", 105, 27, { align: "center" });
+        doc.text("Contato: 91-98022-6256", 105, 32, { align: "center" });
+
+        // Título e Linha Divisória
+        doc.setLineWidth(0.5);
+        doc.line(20, 38, 190, 38);
+        doc.setFontSize(12);
+        doc.setTextColor(0);
+        doc.text("ORÇAMENTO - INSTALAÇÃO / MANUTENÇÃO", 20, 48);
+        doc.text(`Data: ${data}`, 190, 48, { align: "right" });
+
+        // Identificação 
+        doc.setFontSize(11);
+        doc.text(`Cliente: ${cliente}`, 20, 60);
+        doc.text(`Responsável Técnico: ${tecnico}`, 20, 70);
+        
+        // Descrição do Serviço
+        doc.setFont("helvetica", "bold");
+        doc.text("Descrição do Serviço:", 20, 85);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10);
+        doc.text(desc, 20, 92, { maxWidth: 170 });
+
+        // Material Necessário
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(11);
+        doc.text("Material Necessário:", 20, 145); 
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10);
+        doc.text(mat, 20, 152, { maxWidth: 170 });
+
+        // Valor Total
+        doc.setFontSize(14);
+        doc.setFont("helvetica", "bold");
+        doc.text(`Valor Total do Serviço Sem o Material Incluso: R$ ${valor}`, 20, 260);
+
+        // Observação Final
+        doc.setFontSize(9);
+        doc.setFont("helvetica", "italic");
+        doc.text("OBS.: O valor do serviço tem prazo máximo de 30 (trinta) dias a contar da data do orçamento.", 20, 275);
+
+        // Geração do PDF
+        const blob = doc.output('bloburl');
+        window.open(blob, '_blank');
+
+        // Ativar botão WhatsApp
+        if(tel) {
+            const msg = encodeURIComponent(`Olá ${cliente}, aqui é da Almeida Climatização. Segue o orçamento solicitado.`);
+            const btnWa = document.getElementById('btnWa');
+            btnWa.href = `https://wa.me/55${tel}?text=${msg}`;
+            btnWa.style.display = 'block';
+        }
+    }
+</script>
+</body>
+</html>
